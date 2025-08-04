@@ -1,0 +1,130 @@
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import 'package:get/get.dart';
+import 'package:pinchage_app/model/activity/activity_model.dart';
+import 'package:pinchage_app/model/announcement/announcement.dart';
+import 'package:pinchage_app/model/attention/attenion_models.dart';
+import 'package:pinchage_app/model/blogger/blogger_video_collection.dart';
+import 'package:pinchage_app/model/classify/classify_hot_model.dart';
+import 'package:pinchage_app/model/comment/comment_dynamic_model.dart';
+import 'package:pinchage_app/model/comment/comment_model.dart';
+import 'package:pinchage_app/model/community/archive_model.dart';
+import 'package:pinchage_app/model/community/community_date_model.dart';
+import 'package:pinchage_app/model/community/community_release_model.dart';
+import 'package:pinchage_app/model/community/community_topic_model.dart';
+import 'package:pinchage_app/model/community/topic_model.dart';
+import 'package:pinchage_app/model/daily_fit_user_circles.dart'
+    show DailyFitUserCircles, CheckinGiftList;
+import 'package:pinchage_app/model/discovery/check_in_model.dart';
+import 'package:pinchage_app/model/discovery/daily_Fit_model.dart';
+import 'package:pinchage_app/model/home/home_ai_filter_histore_model.dart';
+import 'package:pinchage_app/model/meet/meet_comment_list_model.dart';
+import 'package:pinchage_app/model/meet/meet_config_mode.dart';
+import 'package:pinchage_app/model/meet/meet_price_range_model.dart';
+import 'package:pinchage_app/model/meet/meet_type_model.dart';
+import 'package:pinchage_app/model/meet/meet_user_detail_model.dart';
+import 'package:pinchage_app/model/meet/meet_user_list_model.dart';
+import 'package:pinchage_app/model/meet/meet_user_release_model.dart';
+import 'package:pinchage_app/model/meet/region_list_model.dart';
+import 'package:pinchage_app/model/meet/unlock_record_model.dart';
+import 'package:pinchage_app/model/mine/attention_model.dart';
+import 'package:pinchage_app/model/mine/collection_base_model.dart';
+import 'package:pinchage_app/model/mine/message_conter_model.dart';
+import 'package:pinchage_app/model/mine/message_notice_content_model.dart';
+import 'package:pinchage_app/model/mine/my_publish_cell_model.dart'
+    show MyPublishCellModel, MyPublishCellModelData;
+import 'package:pinchage_app/model/mine/reservation_record_model.dart';
+import 'package:pinchage_app/model/mine/resource_model.dart';
+import 'package:pinchage_app/model/mine/system_notice_model.dart';
+import 'package:pinchage_app/model/mine/user_proxy_data_model.dart';
+import 'package:pinchage_app/model/notice/complaint_model.dart';
+import 'package:pinchage_app/model/promotion/invite_model.dart';
+import 'package:pinchage_app/model/promotion/promotion_stat_model.dart';
+import 'package:pinchage_app/model/promotion/releasec_criteria_model.dart';
+import 'package:pinchage_app/model/promotion/user_acc_tran_model.dart';
+import 'package:pinchage_app/model/user/user_info_model.dart';
+import 'package:pinchage_app/services/notice_service.dart';
+import 'package:pinchage_app/utils/logger.dart';
+import 'package:tuple/tuple.dart';
+import 'package:wechat_assets_picker/wechat_assets_picker.dart';
+
+import '../../components/pay/model/vip_gold_type_model.dart';
+import '../../model/advertisements/app_update.dart';
+import '../../model/ai/ai_models.dart';
+import '../../model/application/application_classify_model.dart';
+import '../../model/application/application_partner_child_model.dart';
+import '../../model/classify/classify_models.dart';
+import '../../model/comics/comics_book.dart';
+import '../../model/comics/comics_chapter.dart';
+import '../../model/community/community_model.dart';
+import '../../model/community/meet_user_model.dart';
+import '../../model/content_model.dart';
+import '../../model/discovery/broker_model.dart';
+import '../../model/discovery/broker_remark_model.dart';
+import '../../model/discovery/filter_critera_model.dart';
+import '../../model/discovery/luo_price_info_model.dart';
+import '../../model/discovery/luo_type_model.dart';
+import '../../model/discovery/points_detail_model.dart';
+import '../../model/discovery/private_custom_model.dart';
+import '../../model/discovery/report_model.dart';
+import '../../model/discovery/score_exchange_model.dart';
+import '../../model/discovery/winner_bet_model.dart';
+import '../../model/message/group_chatroom_model.dart' show GroupChatroomModel;
+import '../../model/message/group_classification_model.dart'
+    show GroupClassificationModel;
+import '../../model/message/private_chatmessage_list_model.dart'
+    show PrivateChatmessageListModel;
+import '../../model/mine/chat_item_message_model.dart'
+    show ChatItemMessageModel, ChatItemMessageModelData;
+import '../../model/mine/my_publish_cell_model.dart' show MyPublishCellModel;
+import '../../model/mine/official_community_model.dart';
+import '../../model/mine/publish_result_model.dart' show PublishResultModel;
+import '../../model/mine/record_model.dart';
+import '../../model/mine/service_model.dart';
+import '../../model/mine/share_link_model.dart';
+import '../../model/notice/notice_model.dart';
+import '../../model/notice/notice_num_model.dart';
+import '../../model/picture_cell_model/picture_cell_model.dart';
+import '../../model/picture_detail_model/picture_detail_model.dart';
+import '../../model/play/cdn_model.dart';
+// import '../../model/play/time_discount_model.dart';
+import '../../model/play/video_detail_model.dart';
+import '../../model/search/search_hot_spot_model.dart';
+import '../../model/search/search_result_model.dart';
+import '../../model/search/search_title_model.dart';
+import '../../model/station_model.dart';
+import '../../model/sys/provinces_city_model.dart';
+import '../../model/tags_model.dart';
+import '../../model/video_actress_model.dart';
+import '../../model/video_base_model.dart';
+import '../../utils/consts.dart';
+import '../../utils/enum.dart';
+import '../service/api_code.dart';
+import '../service/base_repsponse_model.dart';
+import '../service/api_service.dart';
+
+part 'api_activity.dart';
+part 'api_ai.dart';
+part 'api_classify.dart';
+part 'api_collection.dart';
+part 'api_community.dart';
+part 'api_content.dart';
+part 'api_meet.dart';
+part 'api_mine.dart';
+part 'api_notice.dart';
+part 'api_portray.dart';
+part 'api_promotion.dart';
+part 'api_search.dart';
+part 'api_short_player.dart';
+part 'api_sys.dart';
+part 'api_user.dart';
+part 'api_video.dart';
+part 'api_discovery.dart';
+part 'api_im.dart';
+
+class _Api {}
+
+// ignore: non_constant_identifier_names
+final Api = _Api();
